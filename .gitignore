@@ -1,0 +1,21 @@
+# Build outputs
+bin/
+obj/
+publish/
+dist/
+.vs/
+*.user
+
+# Institutional / private configuration & branding (NEVER commit real credentials or logo)
+config.json
+branding/
+
+# Downloaded or generated operational data
+*.csv
+*.xlsx
+datos_csv/
+output/
+test_output/
+Reportes/
+*.pdf
+!docs/GUIA_DE_USO.pdf

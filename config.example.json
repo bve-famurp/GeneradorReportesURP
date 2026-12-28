@@ -1,0 +1,15 @@
+{
+  "ElogimUrl": "https://estadisticas.ejemplo.elogim.com/",
+  "ElogimUser": "usuario_biblioteca",
+  "ElogimPasswordProtected": "",
+  "DefaultOutputFolder": "",
+  "InstitutionName": "Universidad Ejemplo",
+  "HeaderLibraryTitle": "BIBLIOTECA ESPECIALIZADA",
+  "WatermarkText": "BIBLIOTECA",
+  "LogoRelativePath": "branding\\logo.png",
+  "DefaultHeadName": "Lic. Nombre Apellido",
+  "DefaultHeadRole": "Jefa de Biblioteca",
+  "DefaultHeadEmail": "biblioteca@ejemplo.edu",
+  "ContactLibraryName": "BIBLIOTECA VIRTUAL Y ESPECIALIZADA",
+  "ContactPhone": "Telf.: 000-0000 anexo: 0000"
+}
