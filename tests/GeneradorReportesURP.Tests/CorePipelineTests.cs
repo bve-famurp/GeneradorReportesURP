@@ -97,7 +97,17 @@ public sealed class CorePipelineTests
         Assert.DoesNotContain("<script>", html);
         Assert.DoesNotContain("<img src=x", html);
         Assert.Contains("&lt;script&gt;", html);
-        Assert.Contains("Personal de Soporte e Informática", html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode("Personal de Soporte e Informática"), html);
+    }
+
+    [Fact]
+    public void UserGuide_BuildsCleanHtmlWithInstitutionalDefaults()
+    {
+        var config = new AppConfig { InstitutionName = "Uni Demo", DefaultHeadName = "Lic. Demo" };
+        var html = UserGuideGenerator.BuildGuideHtml(config);
+        Assert.Contains("Uni Demo", html);
+        Assert.Contains("Lic. Demo", html);
+        Assert.Contains("Respaldo manual", html);
     }
 
     [Fact]
