@@ -10,12 +10,12 @@
     <RootNamespace>GeneradorReportesURP</RootNamespace>
     <Version>1.0.0</Version>
     <Description>Generador de Reportes de Uso de Bases de Datos (Elogim -> PDF)</Description>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Playwright" Version="1.52.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3240.44" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.4" />
   </ItemGroup>
 
   <ItemGroup>
