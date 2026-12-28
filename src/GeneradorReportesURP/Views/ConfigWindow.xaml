@@ -1,0 +1,138 @@
+<Window x:Class="GeneradorReportesURP.Views.ConfigWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configuración del sistema"
+        Width="660" Height="640" MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="{StaticResource SurfaceWhite}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource SurfaceSubtle}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,0,0,1" Padding="20,0">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Configuración del sistema" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                <TextBlock Text="Cambie credenciales de Elogim o datos institucionales sin modificar el programa." FontSize="12" Foreground="{StaticResource TextSecondary}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Body -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="22,18">
+            <StackPanel>
+                <!-- Elogim -->
+                <TextBlock Text="ACCESO AL PORTAL ELOGIM" Style="{StaticResource SectionHeading}" />
+
+                <TextBlock Text="URL del portal de estadísticas" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="TxtUrl" Style="{StaticResource CleanTextBox}" Margin="0,0,0,12" />
+
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Usuario" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtUser" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Contraseña (protegida con cifrado Windows)" Style="{StaticResource FieldLabel}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="6" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <PasswordBox x:Name="PwdPass" Grid.Column="0" FontSize="13" Padding="8,6" BorderBrush="{StaticResource BorderInput}" BorderThickness="1" />
+                            <TextBox x:Name="TxtPassVisible" Grid.Column="0" Style="{StaticResource CleanTextBox}" Visibility="Collapsed" />
+                            <Button x:Name="BtnTogglePass" Grid.Column="2" Content="Ver" Style="{StaticResource SecondaryButton}" Click="BtnTogglePass_Click" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+
+                <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,2,0,16" />
+
+                <!-- Identidad institucional -->
+                <TextBlock Text="IDENTIDAD Y CONTACTO INSTITUCIONAL (PDF)" Style="{StaticResource SectionHeading}" />
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="200" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Institución" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtInst" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Marca de agua diagonal" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtWatermark" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Encabezado superior izquierdo (todas las páginas)" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="TxtHeader" Style="{StaticResource CleanTextBox}" Margin="0,0,0,12" />
+
+                <TextBlock Text="Logotipo institucional (PNG o JPG)" Style="{StaticResource FieldLabel}" />
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtLogo" Grid.Column="0" Style="{StaticResource CleanTextBox}" Background="{StaticResource SurfaceInputReadonly}" IsReadOnly="True" />
+                    <Button Grid.Column="2" Content="Cambiar logo..." Style="{StaticResource SecondaryButton}" Click="BtnBrowseLogo_Click" />
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Autor predeterminado (Jefa de Biblioteca)" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtHeadName" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Cargo predeterminado" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtHeadRole" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Correo institucional (Jefa de Biblioteca)" Style="{StaticResource FieldLabel}" />
+                <TextBox x:Name="TxtHeadEmail" Style="{StaticResource CleanTextBox}" Margin="0,0,0,12" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Nombre de biblioteca (hoja Contacto)" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtContactLib" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Teléfono / anexo" Style="{StaticResource FieldLabel}" />
+                        <TextBox x:Name="TxtContactPhone" Style="{StaticResource CleanTextBox}" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer -->
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSubtle}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="20,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancelar" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Padding="14,7" Click="BtnCancel_Click" />
+                <Button Content="Guardar cambios" Style="{StaticResource PrimaryButton}" Padding="18,7" Click="BtnSave_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
