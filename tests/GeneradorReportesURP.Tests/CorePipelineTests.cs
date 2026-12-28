@@ -64,7 +64,7 @@ public sealed class CorePipelineTests
         var config = new AppConfig
         {
             InstitutionName = "Universidad Ejemplo",
-            DefaultHeadName = "Lic. Francisca Valero Villaizan",
+            DefaultHeadName = "Lic. María Pérez Gómez",
             DefaultHeadRole = "Jefa de Biblioteca",
             DefaultHeadEmail = "jefa@ejemplo.edu"
         };
@@ -72,10 +72,10 @@ public sealed class CorePipelineTests
         var data = BuildSampleData();
 
         var footer = opts.BuildFooterAuthorLine(config);
-        Assert.Equal("AUTOR DEL REPORTE: LIC. FRANCISCA VALERO VILLAIZAN – JEFA DE BIBLIOTECA", footer);
+        Assert.Equal("AUTOR DEL REPORTE: LIC. MARÍA PÉREZ GÓMEZ – JEFA DE BIBLIOTECA", footer);
 
         var html = new ReportHtmlBuilder().BuildHtml(data, opts, config);
-        Assert.Contains("Lic. Francisca Valero Villaizan", html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode("Lic. María Pérez Gómez"), html);
         Assert.DoesNotContain("Personal de Soporte e Informática", html);
         Assert.DoesNotContain("Autor del reporte:", html);
     }
@@ -108,6 +108,26 @@ public sealed class CorePipelineTests
         Assert.Contains("Uni Demo", html);
         Assert.Contains("Lic. Demo", html);
         Assert.Contains("Respaldo manual", html);
+    }
+
+    [Fact]
+    public void DataProcessor_SupportsSemicolonDelimiterFromSpanishExcel()
+    {
+        var tmp = Path.Combine(Path.GetTempPath(), "urp_semi_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmp);
+        try
+        {
+            var csv = Path.Combine(tmp, "ago.csv");
+            File.WriteAllText(csv, "Recursos;Sesiones;Búsquedas;Descargas;Total\nScopus;10;20;5;35\n");
+            var rows = new DataProcessorService().ParseResourceCsv(csv);
+            var row = Assert.Single(rows);
+            Assert.Equal("Scopus", row.ResourceName);
+            Assert.Equal(35, row.Metrics.Total);
+        }
+        finally
+        {
+            Directory.Delete(tmp, recursive: true);
+        }
     }
 
     [Fact]

@@ -104,6 +104,10 @@ public partial class MainWindow
             ProgBar.Value = 0;
             TxtProgressPct.Text = "0%";
             PostActionsPanel.Visibility = Visibility.Collapsed;
+            if (PdfWebView.CoreWebView2 is not null)
+            {
+                PdfWebView.Source = new Uri("about:blank");
+            }
         }
     }
 
@@ -118,6 +122,10 @@ public partial class MainWindow
     private void BtnOpenFolder_Click(object sender, RoutedEventArgs e)
     {
         if (!string.IsNullOrEmpty(_lastOutputFolder) && Directory.Exists(_lastOutputFolder))
-            Process.Start(new ProcessStartInfo("explorer.exe", _lastOutputFolder) { UseShellExecute = true });
+        {
+            var psi = new ProcessStartInfo("explorer.exe") { UseShellExecute = false };
+            psi.ArgumentList.Add(_lastOutputFolder);
+            Process.Start(psi);
+        }
     }
 }
