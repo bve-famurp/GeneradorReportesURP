@@ -92,7 +92,8 @@ public sealed class DataProcessorService
         if (lines.Count < 2)
             return [];
 
-        var header = ParseCsvLine(lines[0]);
+        char delimiter = DetectDelimiter(lines[0]);
+        var header = ParseCsvLine(lines[0], delimiter);
         int colRes = FindColumn(header, "recurso", "recursos");
         int colSes = FindColumn(header, "sesiones");
         int colBus = FindColumn(header, "búsquedas", "busquedas");
@@ -107,7 +108,7 @@ public sealed class DataProcessorService
         {
             if (string.IsNullOrWhiteSpace(lines[i])) continue;
 
-            var cols = ParseCsvLine(lines[i]);
+            var cols = ParseCsvLine(lines[i], delimiter);
             if (cols.Count <= Math.Max(colRes, Math.Max(colSes, Math.Max(colBus, colDes))))
                 continue;
 
@@ -207,7 +208,14 @@ public sealed class DataProcessorService
         return content.Split(["\r\n", "\n", "\r"], StringSplitOptions.None).ToList();
     }
 
-    public static List<string> ParseCsvLine(string line)
+    private static char DetectDelimiter(string headerLine)
+    {
+        int commas = headerLine.Count(c => c == ',');
+        int semicolons = headerLine.Count(c => c == ';');
+        return semicolons > commas ? ';' : ',';
+    }
+
+    public static List<string> ParseCsvLine(string line, char delimiter = ',')
     {
         var result = new List<string>();
         var current = new StringBuilder();
@@ -228,7 +236,7 @@ public sealed class DataProcessorService
                     inQuotes = !inQuotes;
                 }
             }
-            else if (c == ',' && !inQuotes)
+            else if (c == delimiter && !inQuotes)
             {
                 result.Add(current.ToString());
                 current.Clear();

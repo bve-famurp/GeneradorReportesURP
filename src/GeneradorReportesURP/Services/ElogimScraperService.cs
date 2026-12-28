@@ -123,6 +123,12 @@ public sealed class ElogimScraperService
         await page.Locator("button[type='submit'], input[type='submit'], button:has-text('Iniciar sesión')").First.ClickAsync();
         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
 
+        if (await passInput.IsVisibleAsync())
+        {
+            throw new InvalidOperationException(
+                "No se pudo iniciar sesión en Elogim. Verifique el usuario y la contraseña en Configuración.");
+        }
+
         IPage statsPage = page;
         var statsLink = page.Locator("a:has-text('ESTADÍSTICAS'), a:has-text('Estadísticas')").First;
         if (await statsLink.IsVisibleAsync())

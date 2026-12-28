@@ -53,6 +53,9 @@ public partial class MainWindow : Window
 
     private void ApplyConfigToUi()
     {
+        Title = string.IsNullOrWhiteSpace(_config.WatermarkText)
+            ? "Generador de Reportes de Uso de Bases de Datos"
+            : $"Generador de Reportes de Uso de Bases de Datos — {_config.WatermarkText}";
         TxtBrandInst.Text = _config.InstitutionName.ToUpperInvariant();
         TxtOutputFolder.Text = _config.DefaultOutputFolder;
         ManualPanel.OutputFolder = _config.DefaultOutputFolder;
@@ -118,7 +121,15 @@ public partial class MainWindow : Window
             if (!File.Exists(guidePath))
             {
                 AppendLog("[INFO] Generando guía de uso en PDF...");
-                await UserGuideGenerator.GenerateAsync(_config, _configService, guidePath);
+                try
+                {
+                    await UserGuideGenerator.GenerateAsync(_config, _configService, guidePath);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    guidePath = Path.Combine(Path.GetTempPath(), "GeneradorReportesURP", "GUIA_DE_USO.pdf");
+                    await UserGuideGenerator.GenerateAsync(_config, _configService, guidePath);
+                }
             }
             Process.Start(new ProcessStartInfo(guidePath) { UseShellExecute = true });
         }

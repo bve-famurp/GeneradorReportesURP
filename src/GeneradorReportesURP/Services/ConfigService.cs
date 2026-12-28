@@ -64,7 +64,9 @@ public sealed class ConfigService
         }
 
         var json = JsonSerializer.Serialize(toPersist, JsonOptions);
-        File.WriteAllText(ConfigPath, json, Encoding.UTF8);
+        var tempPath = ConfigPath + ".tmp";
+        File.WriteAllText(tempPath, json, Encoding.UTF8);
+        File.Move(tempPath, ConfigPath, overwrite: true);
     }
 
     public string ResolveLogoFullPath(AppConfig config)
