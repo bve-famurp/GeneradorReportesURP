@@ -1,0 +1,123 @@
+using System.Diagnostics;
+using System.Windows;
+using GeneradorReportesURP.Models;
+using GeneradorReportesURP.Services;
+
+namespace GeneradorReportesURP;
+
+public partial class MainWindow
+{
+    private async void BtnGenerate_Click(object sender, RoutedEventArgs e)
+    {
+        var opts = BuildCurrentOptions();
+        if (!_isManualMode && opts.StartMonth > opts.EndMonth)
+        {
+            MessageBox.Show(this, "El mes de inicio no puede ser posterior al mes de fin.", "Periodo inválido", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (_isManualMode && ManualPanel.Entries.Count == 0)
+        {
+            MessageBox.Show(this, "Agregue al menos un archivo CSV mensual antes de generar el reporte.", "Faltan archivos", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        SetRunningState(true);
+        _cts = new CancellationTokenSource();
+        var progress = new Progress<ProgressUpdate>(u =>
+        {
+            ProgBar.Value = u.Percentage;
+            TxtProgressPct.Text = $"{u.Percentage}%";
+            TxtProgressStage.Text = u.Stage;
+            if (!string.IsNullOrWhiteSpace(u.LogLine)) AppendLog(u.LogLine);
+        });
+
+        try
+        {
+            WorkflowOutput result;
+            if (_isManualMode)
+            {
+                opts.Year = ManualPanel.SelectedYear;
+                result = await _workflow.RunManualAsync(
+                    _config, opts, ManualPanel.BuildMonthlyDictionary(),
+                    ManualPanel.SuscripcionPath, ManualPanel.AccesoAbiertoPath, ManualPanel.LibrePath,
+                    progress, _cts.Token);
+            }
+            else
+            {
+                result = await _workflow.RunAutomaticAsync(_config, opts, progress, _cts.Token);
+            }
+
+            foreach (var warn in result.Warnings) AppendLog($"[AVISO] {warn}");
+            _lastGeneratedPdfPath = result.PdfPath;
+            _lastOutputFolder = result.OutputFolder;
+            PostActionsPanel.Visibility = Visibility.Visible;
+            BtnPvRealPdf.Visibility = Visibility.Visible;
+            ShowRealPdfInViewer(result.PdfPath);
+        }
+        catch (OperationCanceledException)
+        {
+            TxtProgressStage.Text = "Operación cancelada";
+            AppendLog("[INFO] Operación cancelada por el usuario.");
+        }
+        catch (Exception ex)
+        {
+            TxtProgressStage.Text = "Error en la generación";
+            AppendLog($"[ERROR] {ex.Message}");
+            var msg = _isManualMode
+                ? ex.Message
+                : $"{ex.Message}\n\nSi el portal de Elogim cambió su diseño o no hay conexión, puede usar la opción 'Respaldo manual (CSV)'.";
+            MessageBox.Show(this, msg, "No se pudo generar el reporte", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            SetRunningState(false);
+            _cts?.Dispose();
+            _cts = null;
+        }
+    }
+
+    private async void ShowRealPdfInViewer(string pdfPath)
+    {
+        try
+        {
+            await PdfWebView.EnsureCoreWebView2Async();
+            PdfWebView.Source = new Uri(pdfPath);
+            MockPreviewHost.Visibility = Visibility.Collapsed;
+            PdfWebView.Visibility = Visibility.Visible;
+            TxtViewerMode.Text = $"PDF real: {Path.GetFileName(pdfPath)}";
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[AVISO] No se pudo cargar WebView2 ({ex.Message}). Use 'Abrir PDF' para ver el archivo.");
+        }
+    }
+
+    private void SetRunningState(bool running)
+    {
+        BtnGenerate.IsEnabled = !running;
+        BtnCancelRun.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        NavAuto.IsEnabled = !running;
+        NavManual.IsEnabled = !running;
+        NavConfig.IsEnabled = !running;
+        if (running)
+        {
+            ProgBar.Value = 0;
+            TxtProgressPct.Text = "0%";
+            PostActionsPanel.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void BtnCancelRun_Click(object sender, RoutedEventArgs e) => _cts?.Cancel();
+
+    private void BtnOpenPdf_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(_lastGeneratedPdfPath) && File.Exists(_lastGeneratedPdfPath))
+            Process.Start(new ProcessStartInfo(_lastGeneratedPdfPath) { UseShellExecute = true });
+    }
+
+    private void BtnOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (!string.IsNullOrEmpty(_lastOutputFolder) && Directory.Exists(_lastOutputFolder))
+            Process.Start(new ProcessStartInfo("explorer.exe", _lastOutputFolder) { UseShellExecute = true });
+    }
+}
