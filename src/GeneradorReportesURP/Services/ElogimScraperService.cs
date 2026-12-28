@@ -254,7 +254,7 @@ public sealed class ElogimScraperService
             }
 
             await popup.Locator("text=Tipo de acceso").First.ClickAsync();
-            await popup.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Aplicar filtro" }).ClickAsync();
+            await popup.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Aplicar filtro" }).ClickAsync();
             await WaitForDashboardReadyAsync(page, ct);
             await SwitchToTabAsync(page, "Recursos", ct);
             await DownloadRankingCsvAsync(page, destPath, ct);
