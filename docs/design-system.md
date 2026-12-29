@@ -1,4 +1,4 @@
-# Sistema de Diseño — Color C (Bloqueado)
+# Sistema de Diseño
 
 ## Paleta (3 colores · Tema claro de trabajo)
 - **Barra lateral carbón:** `#1F2933` (fondo), `#2A3642` (activo), `#2D3844` (hover), `#CBD2D9` (texto), `#9AA5B1` (secundario), `#16A34A` (indicador activo 3px).
