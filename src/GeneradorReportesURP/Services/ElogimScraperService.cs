@@ -180,33 +180,55 @@ public sealed class ElogimScraperService
             };
             setInput('fecha_1', d1);
             setInput('fecha_2', d2);
+
+            if (typeof window.elogimAplicarFechasAjax === 'function') {
+                window.elogimAplicarFechasAjax();
+            } else {
+                const wrapper = document.querySelector(""div[onclick*='elogimAplicarFechasAjax']"");
+                if (wrapper) { wrapper.click(); }
+                else {
+                    const form = document.getElementById('dash');
+                    if (form) form.submit();
+                    else throw new Error('No se encontró la acción para aplicar el filtro de fechas.');
+                }
+            }
         }", new[] { startIso, endIso });
 
-        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Aplicar filtro" }).First.ClickAsync();
         await WaitForDashboardReadyAsync(page, ct);
     }
 
     private static async Task SwitchToTabAsync(IPage page, string tabName, CancellationToken ct)
     {
-        var tab = page.GetByRole(AriaRole.Tab, new PageGetByRoleOptions { Name = tabName }).First;
-        if (!await tab.IsVisibleAsync())
-            tab = page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = tabName, Exact = true }).First;
+        var btn = page.Locator("button.elogim-dash-btn").Filter(new LocatorFilterOptions { HasText = tabName }).First;
+        if (!await btn.IsVisibleAsync())
+            btn = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = tabName }).First;
 
-        if (await tab.IsVisibleAsync())
-        {
-            await tab.ClickAsync();
-            await WaitForDashboardReadyAsync(page, ct);
-        }
+        if (!await btn.IsVisibleAsync())
+            throw new InvalidOperationException($"No se encontró la pestaña '{tabName}' en el Tablero Inteligente de Elogim.");
+
+        await btn.EvaluateAsync("el => { el.scrollIntoView({ block: 'center' }); el.click(); }");
+        await WaitForDashboardReadyAsync(page, ct);
     }
 
     private static async Task DownloadRankingCsvAsync(IPage page, string destinationPath, CancellationToken ct)
     {
+        for (int attempt = 0; attempt < 35; attempt++)
+        {
+            ct.ThrowIfCancellationRequested();
+            bool hasRanking = await page.EvaluateAsync<bool>(@"() => {
+                const headers = [...document.querySelectorAll('table th')].map(th => (th.textContent || '').trim().toLowerCase());
+                return headers.includes('recursos');
+            }");
+            if (hasRanking) break;
+            await page.WaitForTimeoutAsync(400);
+        }
+
         var csvButtons = page.Locator("button:visible").Filter(new LocatorFilterOptions { HasTextRegex = new Regex("^CSV$") });
-        for (int attempt = 0; attempt < 25; attempt++)
+        for (int attempt = 0; attempt < 20; attempt++)
         {
             ct.ThrowIfCancellationRequested();
             if (await csvButtons.CountAsync() >= 2) break;
-            await page.WaitForTimeoutAsync(400);
+            await page.WaitForTimeoutAsync(300);
         }
 
         int count = await csvButtons.CountAsync();
@@ -214,7 +236,8 @@ public sealed class ElogimScraperService
             throw new InvalidOperationException("No se encontró el botón CSV en la tabla de recursos de Elogim.");
 
         var targetBtn = count >= 2 ? csvButtons.Nth(1) : csvButtons.First;
-        var download = await page.RunAndWaitForDownloadAsync(() => targetBtn.ClickAsync());
+        var download = await page.RunAndWaitForDownloadAsync(() =>
+            targetBtn.EvaluateAsync("el => { el.scrollIntoView({ block: 'center' }); el.click(); }"));
         await download.SaveAsAsync(destinationPath);
     }
 
@@ -224,43 +247,42 @@ public sealed class ElogimScraperService
         try
         {
             await ClearAllFiltersIfVisibleAsync(page, ct);
-            await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Filtros", Exact = true }).First.ClickAsync();
-            await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "Tipo de acceso", Exact = true }).First.ClickAsync();
 
-            var popup = page.Locator(".popup_dialogo_style:visible").First;
-            await popup.WaitForAsync(new LocatorWaitForOptions { State = WaitForSelectorState.Visible });
+            int matched = await page.EvaluateAsync<int>(@"(targetLabel) => {
+                const popup = document.getElementById('filtro_forma_acceso');
+                if (!popup) return -1;
+                popup.setAttribute('data-on', 'on');
+                const sel = popup.querySelector(""select[name='forma_acceso[]']"");
+                if (!sel) return -2;
 
-            int matched = 0;
-            for (int pass = 0; pass < 4; pass++)
-            {
-                await popup.Locator(".select2-selection").First.ClickAsync();
-                var opts = page.Locator("[role='listbox']:visible [role='option']");
-                int total = await opts.CountAsync();
-                bool clickedAny = false;
-
-                for (int idx = 0; idx < total; idx++)
-                {
-                    var opt = opts.Nth(idx);
-                    if (string.Equals(await opt.GetAttributeAsync("aria-selected"), "true", StringComparison.OrdinalIgnoreCase)) continue;
-                    if ((await opt.InnerTextAsync()).Trim().Equals(categoryLabel, StringComparison.OrdinalIgnoreCase))
-                    {
-                        await opt.ClickAsync();
-                        matched++;
-                        clickedAny = true;
-                        break;
-                    }
+                let count = 0;
+                const wanted = targetLabel.trim().toLowerCase();
+                for (const opt of sel.options) {
+                    const txt = (opt.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                    const hit = txt === wanted;
+                    opt.selected = hit;
+                    if (hit) count++;
                 }
-                if (!clickedAny) break;
-            }
+                if (window.jQuery) { window.jQuery(sel).trigger('change'); }
+                else { sel.dispatchEvent(new Event('change', { bubbles: true })); }
 
-            if (matched == 0)
+                if (count > 0) {
+                    const applyBtn = [...popup.querySelectorAll('button, input[type=""button""], input[type=""submit""]')]
+                        .find(b => (b.textContent || b.value || '').trim().toLowerCase().includes('aplicar filtro'));
+                    if (applyBtn) applyBtn.click();
+                } else {
+                    popup.removeAttribute('data-on');
+                }
+                return count;
+            }", categoryLabel);
+
+            if (matched <= 0)
             {
                 warnings.Add($"No se encontró la opción '{categoryLabel}' en el filtro Tipo de acceso.");
                 return null;
             }
 
-            await popup.Locator("text=Tipo de acceso").First.ClickAsync();
-            await popup.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Aplicar filtro" }).ClickAsync();
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             await WaitForDashboardReadyAsync(page, ct);
             await SwitchToTabAsync(page, "Recursos", ct);
             await DownloadRankingCsvAsync(page, destPath, ct);
@@ -278,21 +300,37 @@ public sealed class ElogimScraperService
         var clearBtn = page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Limpiar todos", Exact = true }).First;
         if (await clearBtn.IsVisibleAsync())
         {
-            await clearBtn.ClickAsync();
+            await clearBtn.EvaluateAsync("el => el.click()");
+            await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
             await WaitForDashboardReadyAsync(page, ct);
         }
     }
 
     private static async Task WaitForDashboardReadyAsync(IPage page, CancellationToken ct)
     {
-        await page.WaitForTimeoutAsync(500);
-        for (int i = 0; i < 35; i++)
+        await page.WaitForTimeoutAsync(800);
+        for (int i = 0; i < 45; i++)
         {
             ct.ThrowIfCancellationRequested();
-            if (!await page.EvaluateAsync<bool>("() => (document.body.innerText || '').includes('Cargando datos')")) break;
+            try
+            {
+                bool busy = await page.EvaluateAsync<bool>(@"() => {
+                    if (!document.body || document.readyState !== 'complete') return true;
+                    const loadEl = document.getElementById('load');
+                    const loaderOn = loadEl && loadEl.getAttribute('data-on') === 'on';
+                    const textBusy = (document.body.innerText || '').includes('Cargando datos');
+                    const hasTabs = document.querySelectorAll('button.elogim-dash-btn').length > 0;
+                    return !!(loaderOn || textBusy || !hasTabs);
+                }");
+                if (!busy) break;
+            }
+            catch (PlaywrightException)
+            {
+                // Execution context destroyed during full page reload: keep waiting safely.
+            }
             await page.WaitForTimeoutAsync(400);
         }
-        await page.WaitForTimeoutAsync(350);
+        await page.WaitForTimeoutAsync(450);
     }
 
     private static void Report(IProgress<ProgressUpdate>? progress, int pct, string stage, string log) =>

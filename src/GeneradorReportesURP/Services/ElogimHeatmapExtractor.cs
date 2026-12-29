@@ -8,15 +8,35 @@ public sealed class ElogimHeatmapExtractor
 {
     public async Task<HeatmapData?> ExtractAsync(IPage dashPage, CancellationToken ct)
     {
-        await dashPage.WaitForTimeoutAsync(1200);
-        ct.ThrowIfCancellationRequested();
+        for (int attempt = 0; attempt < 25; attempt++)
+        {
+            ct.ThrowIfCancellationRequested();
+            int rectCount = await dashPage.Locator("rect.apexcharts-heatmap-rect").CountAsync();
+            if (rectCount >= 168) break; // 7*24 = 168 minimum
+            await dashPage.WaitForTimeoutAsync(350);
+        }
 
         var json = await dashPage.EvaluateAsync<string>(@"() => {
+            const fromSvg = [...document.querySelectorAll('svg.apexcharts-svg')].map(svg => {
+                const groups = [...svg.querySelectorAll('g.apexcharts-series')];
+                const series = groups.map(g => {
+                    const rects = [...g.querySelectorAll('rect.apexcharts-heatmap-rect')];
+                    if (rects.length === 0) return null;
+                    return {
+                        name: (g.getAttribute('seriesName') || '').trim(),
+                        data: rects.map(r => parseInt(r.getAttribute('val') || '0', 10) || 0)
+                    };
+                }).filter(Boolean);
+                return series.length > 0 ? { topDown: true, series } : null;
+            }).filter(Boolean);
+
+            if (fromSvg.length > 0) return JSON.stringify(fromSvg);
+
             const charts = (window.Apex && window.Apex._chartInstances) ? window.Apex._chartInstances : [];
             const extracted = charts.map(c => {
                 const cfg = c.chart && c.chart.w && c.chart.w.config ? c.chart.w.config : null;
                 if (!cfg || cfg.chart?.type !== 'heatmap') return null;
-                return { series: cfg.series || [] };
+                return { topDown: false, series: cfg.series || [] };
             }).filter(Boolean);
             return JSON.stringify(extracted);
         }");
@@ -43,6 +63,7 @@ public sealed class ElogimHeatmapExtractor
             if (!chart.TryGetProperty("series", out var series) || series.ValueKind != JsonValueKind.Array)
                 continue;
 
+            bool topDown = chart.TryGetProperty("topDown", out var tdEl) && tdEl.ValueKind == JsonValueKind.True;
             int sCount = series.GetArrayLength();
             if (sCount == 7 && LooksLikeWeekdays(series))
             {
@@ -50,7 +71,7 @@ public sealed class ElogimHeatmapExtractor
                 {
                     var s = series[r];
                     var sName = s.GetProperty("name").GetString() ?? dayLabels[r];
-                    int targetRow = 6 - r; // ApexCharts renders series bottom-to-top
+                    int targetRow = topDown ? r : (6 - r);
                     dayLabels[targetRow] = sName;
                     var pts = s.GetProperty("data");
                     for (int c = 0; c < Math.Min(24, pts.GetArrayLength()); c++)
