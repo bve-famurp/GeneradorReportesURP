@@ -30,7 +30,7 @@
                 <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" LineHeight="20">
                     1. Seleccione Automático (Elogim) en el menú lateral izquierdo.
                     <LineBreak />2. Elija el año y el rango de meses (o use los atajos Semestre I / Semestre II).
-                    <LineBreak />3. En Autoría (opcional): si deja el campo vacío, el reporte saldrá automáticamente a nombre del autor predeterminado configurado; si escribe otro nombre, aparecerá en el pie de página y en la hoja de Contacto.
+                    <LineBreak />3. En Autoría: por defecto el reporte se emitirá con el autor predeterminado configurado. Si marca "Especificar otro autor del reporte", deberá completar Autor, Cargo y Correo electrónico (el Código de alumno es opcional).
                     <LineBreak />4. Elija la carpeta de destino con el botón Elegir... y presione Generar reporte PDF. El visor derecho mostrará el PDF real apenas termine.
                 </TextBlock>
 

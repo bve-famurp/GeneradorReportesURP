@@ -89,15 +89,22 @@ public sealed class CorePipelineTests
             Year = 2026,
             StartMonth = 8,
             EndMonth = 12,
+            UseCustomAuthor = true,
             AuthorName = "Ana <img src=x onerror=alert(1)>",
-            AuthorRole = "Soporte"
+            AuthorRole = "Soporte e Informática",
+            AuthorEmail = "ana@ejemplo.edu",
+            AuthorCode = "202299999"
         };
+
+        var footer = opts.BuildFooterAuthorLine(config);
+        Assert.Contains("202299999", footer);
+        Assert.Contains("SOPORTE E INFORMÁTICA", footer);
 
         var html = new ReportHtmlBuilder().BuildHtml(BuildSampleData(), opts, config);
         Assert.DoesNotContain("<script>", html);
         Assert.DoesNotContain("<img src=x", html);
         Assert.Contains("&lt;script&gt;", html);
-        Assert.Contains(System.Net.WebUtility.HtmlEncode("Personal de Soporte e Informática"), html);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode("Soporte e Informática"), html);
     }
 
     [Fact]

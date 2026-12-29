@@ -160,22 +160,12 @@ public partial class MainWindow : Window
         }
     }
 
-    private void BtnBrowseExistingPdf_Click(object sender, RoutedEventArgs e)
+    private void ChkUseCustomAuthor_Changed(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog
-        {
-            Title = "Abrir reporte PDF en el visor",
-            Filter = "Archivos PDF (*.pdf)|*.pdf",
-            InitialDirectory = Directory.Exists(TxtOutputFolder.Text) ? TxtOutputFolder.Text : ConfigService.GetDefaultDownloadsFolder()
-        };
-
-        if (dialog.ShowDialog(this) == true)
-        {
-            _lastGeneratedPdfPath = dialog.FileName;
-            _lastOutputFolder = Path.GetDirectoryName(dialog.FileName);
-            PostActionsPanel.Visibility = Visibility.Visible;
-            ShowRealPdfInViewer(dialog.FileName);
-        }
+        bool custom = ChkUseCustomAuthor.IsChecked == true;
+        CustomAuthorPanel.Visibility = custom ? Visibility.Visible : Visibility.Collapsed;
+        TxtDefaultAuthorHint.Visibility = custom ? Visibility.Collapsed : Visibility.Visible;
+        if (IsLoaded) RefreshNextReportSummary();
     }
 
     private void PreviewInputs_Changed(object sender, EventArgs e)
@@ -188,9 +178,11 @@ public partial class MainWindow : Window
         Year = CmbYear.SelectedItem is int y ? y : DateTime.Now.Year,
         StartMonth = Math.Max(1, CmbStartMonth.SelectedIndex + 1),
         EndMonth = Math.Max(1, CmbEndMonth.SelectedIndex + 1),
+        UseCustomAuthor = ChkUseCustomAuthor.IsChecked == true,
         AuthorName = TxtAuthor.Text.Trim(),
         AuthorRole = TxtAuthorRole.Text.Trim(),
         AuthorEmail = TxtAuthorEmail.Text.Trim(),
+        AuthorCode = TxtAuthorCode.Text.Trim(),
         OutputFolder = _isManualMode ? ManualPanel.OutputFolder : TxtOutputFolder.Text,
         IncludeHeatmaps = ChkIncludeHeatmaps.IsChecked == true,
         ShowBrowser = ChkShowChrome.IsChecked == true

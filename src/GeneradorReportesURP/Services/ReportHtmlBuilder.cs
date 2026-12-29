@@ -208,12 +208,9 @@ public sealed class ReportHtmlBuilder
         {
             var roleHeading = string.IsNullOrWhiteSpace(options.AuthorRole)
                 ? "Autor del reporte"
-                : "Personal de Soporte e Informática";
+                : options.AuthorRole.Trim();
             sb.Append($"<div class=\"contact-head\">{E(roleHeading)}:</div>");
-            var line = string.IsNullOrWhiteSpace(options.AuthorRole)
-                ? $"{options.AuthorName.Trim()} – autor del reporte"
-                : $"{options.AuthorName.Trim()} ({options.AuthorRole.Trim()}) – autor del reporte";
-            sb.Append($"<div>{E(line)}</div>");
+            sb.Append($"<div>{E(options.AuthorName.Trim())} – autor del reporte</div>");
             if (!string.IsNullOrWhiteSpace(options.AuthorEmail))
                 sb.Append($"<div class=\"contact-mail\">{E(options.AuthorEmail.Trim())}</div>");
         }

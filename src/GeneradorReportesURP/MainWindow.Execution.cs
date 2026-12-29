@@ -20,6 +20,19 @@ public partial class MainWindow
             MessageBox.Show(this, "Agregue al menos un archivo CSV mensual antes de generar el reporte.", "Faltan archivos", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
+        if (opts.UseCustomAuthor)
+        {
+            if (string.IsNullOrWhiteSpace(opts.AuthorName) ||
+                string.IsNullOrWhiteSpace(opts.AuthorRole) ||
+                string.IsNullOrWhiteSpace(opts.AuthorEmail) ||
+                !opts.AuthorEmail.Contains('@'))
+            {
+                MessageBox.Show(this,
+                    "Al activar 'Especificar otro autor del reporte', debe completar Autor, Cargo y un Correo electrónico válido.\n(El código de alumno es opcional).",
+                    "Faltan datos de autoría", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+        }
 
         SetRunningState(true);
         _cts = new CancellationTokenSource();

@@ -117,14 +117,16 @@ public sealed class ReportOptions
     public int Year { get; set; } = DateTime.Now.Year;
     public int StartMonth { get; set; } = 8;
     public int EndMonth { get; set; } = 12;
+    public bool UseCustomAuthor { get; set; } = false;
     public string AuthorName { get; set; } = string.Empty;
     public string AuthorRole { get; set; } = string.Empty;
     public string AuthorEmail { get; set; } = string.Empty;
+    public string AuthorCode { get; set; } = string.Empty;
     public string OutputFolder { get; set; } = string.Empty;
     public bool IncludeHeatmaps { get; set; } = true;
     public bool ShowBrowser { get; set; } = false;
 
-    public bool HasCustomAuthor => !string.IsNullOrWhiteSpace(AuthorName);
+    public bool HasCustomAuthor => UseCustomAuthor && !string.IsNullOrWhiteSpace(AuthorName);
 
     public string BuildTitle()
     {
@@ -156,10 +158,13 @@ public sealed class ReportOptions
         }
 
         var author = AuthorName.Trim().ToUpperInvariant();
+        var code = AuthorCode.Trim().ToUpperInvariant();
         var customRole = AuthorRole.Trim().ToUpperInvariant();
+        var nameWithCode = string.IsNullOrEmpty(code) ? author : $"{author} {code}";
+
         return string.IsNullOrEmpty(customRole)
-            ? $"AUTOR DEL REPORTE: {author}"
-            : $"AUTOR DEL REPORTE: {author} – {customRole}";
+            ? $"AUTOR DEL REPORTE: {nameWithCode}"
+            : $"AUTOR DEL REPORTE: {nameWithCode} – {customRole}";
     }
 }
 

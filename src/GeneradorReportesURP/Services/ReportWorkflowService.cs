@@ -71,9 +71,11 @@ public sealed class ReportWorkflowService
             Year = options.Year,
             StartMonth = consolidated.Months[0],
             EndMonth = consolidated.Months[^1],
+            UseCustomAuthor = options.UseCustomAuthor,
             AuthorName = options.AuthorName,
             AuthorRole = options.AuthorRole,
             AuthorEmail = options.AuthorEmail,
+            AuthorCode = options.AuthorCode,
             OutputFolder = options.OutputFolder,
             IncludeHeatmaps = false
         };

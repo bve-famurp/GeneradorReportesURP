@@ -127,21 +127,30 @@
 
                         <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,0,0,16" />
 
-                        <TextBlock Text="2. AUTORÍA (OPCIONAL)" Style="{StaticResource SectionHeading}" />
-                        <TextBlock Text="Autor del reporte (vacío = autor predeterminado)" Style="{StaticResource FieldLabel}" />
-                        <TextBox x:Name="TxtAuthor" Style="{StaticResource CleanTextBox}" Margin="0,0,0,10" TextChanged="PreviewInputs_Changed" />
+                        <TextBlock Text="2. AUTORÍA" Style="{StaticResource SectionHeading}" />
+                        <CheckBox x:Name="ChkUseCustomAuthor" Content="Especificar otro autor del reporte" IsChecked="False" FontSize="{DynamicResource UiFontSm}" Margin="0,0,0,10" Checked="ChkUseCustomAuthor_Changed" Unchecked="ChkUseCustomAuthor_Changed" />
 
-                        <Grid Margin="0,0,0,18">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Cargo o código" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtAuthorRole" Style="{StaticResource CleanTextBox}" TextChanged="PreviewInputs_Changed" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Correo" Style="{StaticResource FieldLabel}" />
-                                <TextBox x:Name="TxtAuthorEmail" Style="{StaticResource CleanTextBox}" TextChanged="PreviewInputs_Changed" />
-                            </StackPanel>
-                        </Grid>
+                        <TextBlock x:Name="TxtDefaultAuthorHint" Text="Se emitirá automáticamente con el autor predeterminado configurado." FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                        <StackPanel x:Name="CustomAuthorPanel" Visibility="Collapsed" Margin="0,0,0,16">
+                            <TextBlock Text="Autor *" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtAuthor" Style="{StaticResource CleanTextBox}" Margin="0,0,0,10" TextChanged="PreviewInputs_Changed" />
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="10" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Cargo *" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="TxtAuthorRole" Style="{StaticResource CleanTextBox}" TextChanged="PreviewInputs_Changed" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Correo electrónico *" Style="{StaticResource FieldLabel}" />
+                                    <TextBox x:Name="TxtAuthorEmail" Style="{StaticResource CleanTextBox}" TextChanged="PreviewInputs_Changed" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Código de alumno (opcional)" Style="{StaticResource FieldLabel}" />
+                            <TextBox x:Name="TxtAuthorCode" Style="{StaticResource CleanTextBox}" TextChanged="PreviewInputs_Changed" />
+                        </StackPanel>
 
                         <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,0,0,16" />
 
@@ -194,10 +203,7 @@
 
             <Border Grid.Row="0" Background="{StaticResource SurfaceWhite}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,0,0,1" Padding="18,0">
                 <Grid>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtViewerMode" Text="Vista previa del PDF" FontSize="{DynamicResource UiFontMd}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,14,0" />
-                        <Button Content="Abrir PDF existente..." Style="{StaticResource SecondaryButton}" Click="BtnBrowseExistingPdf_Click" />
-                    </StackPanel>
+                    <TextBlock x:Name="TxtViewerMode" Text="Vista previa del PDF" FontSize="{DynamicResource UiFontMd}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button Content="−" Style="{StaticResource SecondaryButton}" Width="30" Padding="0,4" ToolTip="Alejar PDF" Click="BtnZoomOut_Click" />
                         <Button x:Name="BtnZoomReset" Content="100%" Style="{StaticResource SecondaryButton}" MinWidth="50" Padding="6,4" Margin="4,0" ToolTip="Restablecer zoom al 100%" Click="BtnZoomReset_Click" />
