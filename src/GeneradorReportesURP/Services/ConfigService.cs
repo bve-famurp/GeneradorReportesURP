@@ -15,14 +15,31 @@ public sealed class ConfigService
     };
 
     public string BaseDirectory { get; }
-    public string ConfigPath => Path.Combine(BaseDirectory, "config.json");
+    public string DataDirectory { get; }
+    public string ConfigPath => Path.Combine(DataDirectory, "config.json");
     public string ExampleConfigPath => Path.Combine(BaseDirectory, "config.example.json");
 
     public ConfigService(string? baseDirectory = null)
     {
-        BaseDirectory = string.IsNullOrWhiteSpace(baseDirectory)
-            ? AppContext.BaseDirectory
-            : baseDirectory;
+        if (!string.IsNullOrWhiteSpace(baseDirectory))
+        {
+            BaseDirectory = baseDirectory;
+            DataDirectory = baseDirectory;
+            return;
+        }
+
+        BaseDirectory = AppContext.BaseDirectory;
+        var portableConfig = Path.Combine(BaseDirectory, "config.json");
+        if (File.Exists(portableConfig) && IsDirectoryWritable(BaseDirectory))
+        {
+            DataDirectory = BaseDirectory;
+        }
+        else
+        {
+            DataDirectory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "GeneradorReportesURP");
+        }
     }
 
     public AppConfig Load()
@@ -77,8 +94,11 @@ public sealed class ConfigService
         if (Path.IsPathRooted(config.LogoRelativePath))
             return File.Exists(config.LogoRelativePath) ? config.LogoRelativePath : string.Empty;
 
-        var candidate = Path.Combine(BaseDirectory, config.LogoRelativePath);
-        return File.Exists(candidate) ? candidate : string.Empty;
+        var inData = Path.Combine(DataDirectory, config.LogoRelativePath);
+        if (File.Exists(inData)) return inData;
+
+        var inBase = Path.Combine(BaseDirectory, config.LogoRelativePath);
+        return File.Exists(inBase) ? inBase : string.Empty;
     }
 
     public string CopyLogoToLocalBranding(string sourceFilePath)
@@ -90,11 +110,26 @@ public sealed class ConfigService
         if (ext is not (".png" or ".jpg" or ".jpeg"))
             throw new InvalidOperationException("El logotipo debe ser una imagen PNG o JPG.");
 
-        var brandingDir = Path.Combine(BaseDirectory, "branding");
+        var brandingDir = Path.Combine(DataDirectory, "branding");
         Directory.CreateDirectory(brandingDir);
         var targetFile = Path.Combine(brandingDir, "logo" + ext);
         File.Copy(sourceFilePath, targetFile, overwrite: true);
         return Path.Combine("branding", "logo" + ext);
+    }
+
+    private static bool IsDirectoryWritable(string dir)
+    {
+        try
+        {
+            var probe = Path.Combine(dir, $".write_test_{Guid.NewGuid():N}.tmp");
+            File.WriteAllText(probe, string.Empty);
+            File.Delete(probe);
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     public static string ProtectSecret(string plainText)

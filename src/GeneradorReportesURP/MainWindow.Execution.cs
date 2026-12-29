@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows;
 using GeneradorReportesURP.Models;
 using GeneradorReportesURP.Services;
+using Microsoft.Web.WebView2.Core;
 
 namespace GeneradorReportesURP;
 
@@ -91,7 +92,15 @@ public partial class MainWindow
     {
         try
         {
-            await PdfWebView.EnsureCoreWebView2Async();
+            if (PdfWebView.CoreWebView2 is null)
+            {
+                var wvData = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "GeneradorReportesURP", "WebView2");
+                Directory.CreateDirectory(wvData);
+                var env = await CoreWebView2Environment.CreateAsync(userDataFolder: wvData);
+                await PdfWebView.EnsureCoreWebView2Async(env);
+            }
             PdfWebView.ZoomFactor = _previewZoom;
             PdfWebView.Source = new Uri(pdfPath);
             PdfEmptyState.Visibility = Visibility.Collapsed;

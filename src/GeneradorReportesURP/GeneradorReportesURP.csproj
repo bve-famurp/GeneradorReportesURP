@@ -12,6 +12,7 @@
     <Description>Generador de Reportes de Uso de Bases de Datos (Elogim -> PDF)</Description>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
