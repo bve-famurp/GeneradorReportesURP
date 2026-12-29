@@ -11,6 +11,14 @@ public partial class ConfigWindow : Window
     private readonly AppConfig _working;
     private bool _passwordVisible;
 
+    private static readonly (string Label, double Scale)[] FontScaleOptions =
+    [
+        ("Normal (100%)", 1.0),
+        ("Mediano (115%)", 1.15),
+        ("Grande (130%)", 1.30),
+        ("Muy grande (145%)", 1.45)
+    ];
+
     public AppConfig UpdatedConfig => _working;
 
     public ConfigWindow(AppConfig current, ConfigService configService)
@@ -37,6 +45,17 @@ public partial class ConfigWindow : Window
         TxtHeadEmail.Text = _working.DefaultHeadEmail;
         TxtContactLib.Text = _working.ContactLibraryName;
         TxtContactPhone.Text = _working.ContactPhone;
+
+        CmbUiFontScale.Items.Clear();
+        int bestIdx = 0;
+        double minDiff = double.MaxValue;
+        for (int i = 0; i < FontScaleOptions.Length; i++)
+        {
+            CmbUiFontScale.Items.Add(FontScaleOptions[i].Label);
+            double diff = Math.Abs(FontScaleOptions[i].Scale - _working.UiFontScale);
+            if (diff < minDiff) { minDiff = diff; bestIdx = i; }
+        }
+        CmbUiFontScale.SelectedIndex = bestIdx;
     }
 
     private void BtnTogglePass_Click(object sender, RoutedEventArgs e)
@@ -102,6 +121,8 @@ public partial class ConfigWindow : Window
         _working.DefaultHeadEmail = TxtHeadEmail.Text.Trim();
         _working.ContactLibraryName = TxtContactLib.Text.Trim();
         _working.ContactPhone = TxtContactPhone.Text.Trim();
+        int idx = Math.Clamp(CmbUiFontScale.SelectedIndex, 0, FontScaleOptions.Length - 1);
+        _working.UiFontScale = FontScaleOptions[idx].Scale;
 
         _configService.Save(_working);
         DialogResult = true;

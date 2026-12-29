@@ -128,6 +128,13 @@
                         <TextBox x:Name="TxtContactPhone" Style="{StaticResource CleanTextBox}" />
                     </StackPanel>
                 </Grid>
+
+                <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,16,0,14" />
+
+                <!-- Accesibilidad / Legibilidad de la interfaz -->
+                <TextBlock Text="APARIENCIA DE LA APLICACIÓN (NO AFECTA AL PDF)" Style="{StaticResource SectionHeading}" />
+                <TextBlock Text="Tamaño de letra de la interfaz" Style="{StaticResource FieldLabel}" />
+                <ComboBox x:Name="CmbUiFontScale" Style="{StaticResource CleanComboBox}" Width="240" HorizontalAlignment="Left" />
             </StackPanel>
         </ScrollViewer>
 

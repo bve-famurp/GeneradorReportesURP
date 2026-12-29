@@ -19,6 +19,7 @@ public sealed class AppConfig
     public string DefaultHeadEmail { get; set; } = "biblioteca@ejemplo.edu";
     public string ContactLibraryName { get; set; } = "BIBLIOTECA VIRTUAL Y ESPECIALIZADA";
     public string ContactPhone { get; set; } = "Telf.: 000-0000 anexo: 0000";
+    public double UiFontScale { get; set; } = 1.0;
 
     [JsonIgnore]
     public string ElogimPasswordPlain { get; set; } = string.Empty;
@@ -45,6 +46,7 @@ public sealed class AppConfig
         DefaultHeadRole = DefaultHeadRole,
         DefaultHeadEmail = DefaultHeadEmail,
         ContactLibraryName = ContactLibraryName,
-        ContactPhone = ContactPhone
+        ContactPhone = ContactPhone,
+        UiFontScale = UiFontScale
     };
 }

@@ -11,5 +11,6 @@
   "DefaultHeadRole": "Jefa de Biblioteca",
   "DefaultHeadEmail": "biblioteca@ejemplo.edu",
   "ContactLibraryName": "BIBLIOTECA VIRTUAL Y ESPECIALIZADA",
-  "ContactPhone": "Telf.: 000-0000 anexo: 0000"
+  "ContactPhone": "Telf.: 000-0000 anexo: 0000",
+  "UiFontScale": 1.0
 }
