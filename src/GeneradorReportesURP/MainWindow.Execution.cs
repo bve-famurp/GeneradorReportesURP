@@ -62,11 +62,10 @@ public partial class MainWindow
         catch (Exception ex)
         {
             TxtProgressStage.Text = "Error en la generación";
-            AppendLog($"[ERROR] {ex.Message}");
-            var msg = _isManualMode
-                ? ex.Message
-                : $"{ex.Message}\n\nSi el portal de Elogim cambió su diseño o no hay conexión, puede usar la opción 'Respaldo manual (CSV)'.";
-            MessageBox.Show(this, msg, "No se pudo generar el reporte", MessageBoxButton.OK, MessageBoxImage.Error);
+            var firstLine = (ex.Message ?? string.Empty).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? ex.GetType().Name;
+            AppendLog($"[ERROR] {firstLine}");
+            var friendly = ErrorMessageFormatter.ToFriendlyMessage(ex, _isManualMode);
+            MessageBox.Show(this, friendly, "No se pudo generar el reporte", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {

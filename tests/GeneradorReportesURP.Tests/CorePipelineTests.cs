@@ -207,6 +207,17 @@ public sealed class CorePipelineTests
         }
     }
 
+    [Fact]
+    public void ErrorMessageFormatter_HidesTechnicalPlaywrightStackTraces()
+    {
+        var raw = new TimeoutException("Timeout 30000ms exceeded.\nCall log:\n- waiting for locator <div onclick='foo()'>");
+        var friendly = ErrorMessageFormatter.ToFriendlyMessage(raw, isManualMode: false);
+
+        Assert.DoesNotContain("Call log", friendly);
+        Assert.DoesNotContain("<div", friendly);
+        Assert.Contains("Respaldo manual (CSV)", friendly);
+    }
+
     private static ConsolidatedReportData BuildSampleData()
     {
         var r1 = new ResourceRecord { Name = "Clinical Key", Access = AccessCategory.Suscripcion };
