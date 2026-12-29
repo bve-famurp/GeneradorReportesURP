@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 
     private bool _sidebarCollapsed;
     private bool _isManualMode;
+    private double _previewZoom = 1.0;
     private string _activePreviewKey = "portada";
     private string? _lastGeneratedPdfPath;
     private string? _lastOutputFolder;
@@ -220,6 +221,22 @@ public partial class MainWindow : Window
 
         MockPreviewBuilder.PopulatePage(PvContentPanel, _activePreviewKey == "pdf" ? "portada" : _activePreviewKey, opts, _config, out var pageNum);
         PvPageNum.Text = pageNum;
+    }
+
+    private void BtnZoomOut_Click(object sender, RoutedEventArgs e) => ApplyZoom(_previewZoom - 0.15);
+    private void BtnZoomIn_Click(object sender, RoutedEventArgs e) => ApplyZoom(_previewZoom + 0.15);
+    private void BtnZoomReset_Click(object sender, RoutedEventArgs e) => ApplyZoom(1.0);
+
+    private void ApplyZoom(double zoom)
+    {
+        _previewZoom = Math.Clamp(Math.Round(zoom, 2), 0.5, 2.0);
+        PreviewScale.ScaleX = _previewZoom;
+        PreviewScale.ScaleY = _previewZoom;
+        if (PdfWebView.CoreWebView2 is not null)
+        {
+            PdfWebView.ZoomFactor = _previewZoom;
+        }
+        BtnZoomReset.Content = $"{Math.Round(_previewZoom * 100)}%";
     }
 
     private void AppendLog(string line)

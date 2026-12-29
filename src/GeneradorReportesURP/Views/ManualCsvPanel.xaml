@@ -7,14 +7,12 @@
                 <TextBlock Text="Modo sin conexión: cargue los CSV descargados manualmente desde Recursos → Ranking de uso por recursos." FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" />
             </Border>
 
-            <Grid Margin="0,0,0,8">
-                <TextBlock Text="1. ARCHIVOS CSV MENSUALES" Style="{StaticResource SectionHeading}" Margin="0" VerticalAlignment="Center" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Content="+ Agregar" Style="{StaticResource SecondaryButton}" Padding="8,4" Margin="0,0,6,0" Click="BtnAdd_Click" />
-                    <Button Content="Quitar" Style="{StaticResource SecondaryButton}" Padding="8,4" Margin="0,0,6,0" Click="BtnRemove_Click" />
-                    <Button Content="Limpiar" Style="{StaticResource SecondaryButton}" Padding="8,4" Click="BtnClear_Click" />
-                </StackPanel>
-            </Grid>
+            <TextBlock Text="1. ARCHIVOS CSV MENSUALES" Style="{StaticResource SectionHeading}" Margin="0,0,0,6" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <Button Content="+ Agregar CSV" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,0" Click="BtnAdd_Click" />
+                <Button Content="Quitar seleccionado" Style="{StaticResource SecondaryButton}" Padding="10,5" Margin="0,0,6,0" Click="BtnRemove_Click" />
+                <Button Content="Limpiar lista" Style="{StaticResource SecondaryButton}" Padding="10,5" Click="BtnClear_Click" />
+            </StackPanel>
 
             <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>

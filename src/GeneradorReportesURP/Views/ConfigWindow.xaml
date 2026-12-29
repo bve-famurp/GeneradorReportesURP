@@ -5,6 +5,10 @@
         Width="660" Height="640" MinWidth="560" MinHeight="520"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResizeWithGrip"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
         Background="{StaticResource SurfaceWhite}">
     <Grid>
         <Grid.RowDefinitions>
@@ -97,7 +101,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Autor predeterminado (Jefa de Biblioteca)" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="Autor predeterminado" Style="{StaticResource FieldLabel}" />
                         <TextBox x:Name="TxtHeadName" Style="{StaticResource CleanTextBox}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
@@ -106,7 +110,7 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Correo institucional (Jefa de Biblioteca)" Style="{StaticResource FieldLabel}" />
+                <TextBlock Text="Correo institucional predeterminado" Style="{StaticResource FieldLabel}" />
                 <TextBox x:Name="TxtHeadEmail" Style="{StaticResource CleanTextBox}" Margin="0,0,0,12" />
 
                 <Grid>

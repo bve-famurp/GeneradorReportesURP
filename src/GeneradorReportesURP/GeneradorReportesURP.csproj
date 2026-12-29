@@ -11,6 +11,7 @@
     <Version>1.0.0</Version>
     <Description>Generador de Reportes de Uso de Bases de Datos (Elogim -> PDF)</Description>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
