@@ -51,8 +51,8 @@ public sealed class ChromePdfService
             $"{logoImgTag}</div>";
 
         var footerTemplate =
-            $"<div style=\"width:100%;padding:0 18mm;font-family:'Segoe UI',Arial,sans-serif;\">" +
-            $"<div style=\"height:4.5px;background:#00B050;width:100%;margin-bottom:5px;\"></div>" +
+            $"<div style=\"width:100%;padding:0 18mm;font-family:'Segoe UI',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;\">" +
+            $"<div style=\"border-top:5px solid #00B050;width:100%;margin-bottom:5px;\"></div>" +
             $"<div style=\"display:flex;align-items:center;justify-content:space-between;font-size:7.5pt;color:#7F7F7F;\">" +
             $"<span>{footerAuthor}</span>" +
             $"<span class=\"pageNumber\"></span>" +
