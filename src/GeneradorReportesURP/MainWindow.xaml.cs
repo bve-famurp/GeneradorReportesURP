@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -18,7 +17,6 @@ public partial class MainWindow : Window
     private bool _sidebarCollapsed;
     private bool _isManualMode;
     private double _previewZoom = 1.0;
-    private string _activePreviewKey = "portada";
     private string? _lastGeneratedPdfPath;
     private string? _lastOutputFolder;
     private CancellationTokenSource? _cts;
@@ -54,6 +52,9 @@ public partial class MainWindow : Window
 
     private void ApplyConfigToUi()
     {
+        App.ApplyUiFontScale(_config.UiFontScale);
+        UpdateResponsiveColumnWidths();
+
         Title = string.IsNullOrWhiteSpace(_config.WatermarkText)
             ? "Generador de Reportes de Uso de Bases de Datos"
             : $"Generador de Reportes de Uso de Bases de Datos — {_config.WatermarkText}";
@@ -65,7 +66,14 @@ public partial class MainWindow : Window
         TxtChromeStatus.Text = hasChrome ? "Chrome detectado" : "Chrome no instalado";
         TxtCredStatus.Text = _config.HasValidCredentials() ? "Configuración lista" : "Falta configurar Elogim";
 
-        RefreshMockPreview();
+        RefreshNextReportSummary();
+    }
+
+    private void UpdateResponsiveColumnWidths()
+    {
+        double scale = Math.Clamp(_config.UiFontScale, 1.0, 1.45);
+        ColSidebar.Width = new GridLength(_sidebarCollapsed ? 52 : Math.Round(228 * scale));
+        ColParams.Width = new GridLength(Math.Round(455 * Math.Min(scale, 1.25)));
     }
 
     private void SetActiveMode(bool manual)
@@ -90,7 +98,7 @@ public partial class MainWindow : Window
     private void BtnToggleSidebar_Click(object sender, RoutedEventArgs e)
     {
         _sidebarCollapsed = !_sidebarCollapsed;
-        ColSidebar.Width = new GridLength(_sidebarCollapsed ? 52 : 224);
+        UpdateResponsiveColumnWidths();
         var vis = _sidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
         SidebarBrand.Visibility = vis;
         SidebarFooter.Visibility = vis;
@@ -114,30 +122,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void NavGuide_Click(object sender, RoutedEventArgs e)
+    private void NavGuide_Click(object sender, RoutedEventArgs e)
     {
-        try
-        {
-            var guidePath = Path.Combine(_configService.BaseDirectory, "docs", "GUIA_DE_USO.pdf");
-            if (!File.Exists(guidePath))
-            {
-                AppendLog("[INFO] Generando guía de uso en PDF...");
-                try
-                {
-                    await UserGuideGenerator.GenerateAsync(_config, _configService, guidePath);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    guidePath = Path.Combine(Path.GetTempPath(), "GeneradorReportesURP", "GUIA_DE_USO.pdf");
-                    await UserGuideGenerator.GenerateAsync(_config, _configService, guidePath);
-                }
-            }
-            Process.Start(new ProcessStartInfo(guidePath) { UseShellExecute = true });
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(this, $"No se pudo abrir la guía de uso: {ex.Message}", "Guía de uso", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        var guide = new GuideWindow(_config) { Owner = this };
+        guide.ShowDialog();
     }
 
     private void BtnSem1_Click(object sender, RoutedEventArgs e)
@@ -172,27 +160,27 @@ public partial class MainWindow : Window
         }
     }
 
-    private void PreviewInputs_Changed(object sender, EventArgs e)
+    private void BtnBrowseExistingPdf_Click(object sender, RoutedEventArgs e)
     {
-        if (IsLoaded) RefreshMockPreview();
+        var dialog = new OpenFileDialog
+        {
+            Title = "Abrir reporte PDF en el visor",
+            Filter = "Archivos PDF (*.pdf)|*.pdf",
+            InitialDirectory = Directory.Exists(TxtOutputFolder.Text) ? TxtOutputFolder.Text : ConfigService.GetDefaultDownloadsFolder()
+        };
+
+        if (dialog.ShowDialog(this) == true)
+        {
+            _lastGeneratedPdfPath = dialog.FileName;
+            _lastOutputFolder = Path.GetDirectoryName(dialog.FileName);
+            PostActionsPanel.Visibility = Visibility.Visible;
+            ShowRealPdfInViewer(dialog.FileName);
+        }
     }
 
-    private void PreviewTab_Click(object sender, RoutedEventArgs e)
+    private void PreviewInputs_Changed(object sender, EventArgs e)
     {
-        if (sender is not Button btn || btn.Tag is not string key) return;
-        _activePreviewKey = key;
-
-        if (key == "pdf" && !string.IsNullOrEmpty(_lastGeneratedPdfPath) && File.Exists(_lastGeneratedPdfPath))
-        {
-            ShowRealPdfInViewer(_lastGeneratedPdfPath);
-        }
-        else
-        {
-            PdfWebView.Visibility = Visibility.Collapsed;
-            MockPreviewHost.Visibility = Visibility.Visible;
-            TxtViewerMode.Text = "Vista previa A4";
-            RefreshMockPreview();
-        }
+        if (IsLoaded) RefreshNextReportSummary();
     }
 
     private ReportOptions BuildCurrentOptions() => new()
@@ -208,19 +196,14 @@ public partial class MainWindow : Window
         ShowBrowser = ChkShowChrome.IsChecked == true
     };
 
-    private void RefreshMockPreview()
+    private void RefreshNextReportSummary()
     {
-        if (_config is null || PvContentPanel is null) return;
+        if (_config is null || TxtNextReportTitle is null) return;
         var opts = BuildCurrentOptions();
         if (opts.StartMonth > opts.EndMonth) opts.EndMonth = opts.StartMonth;
 
-        PvWatermark.Text = _config.WatermarkText;
-        PvHeaderLeft.Text = _config.HeaderLibraryTitle;
-        PvHeaderRight.Text = _config.InstitutionName;
-        PvFooterAuthor.Text = opts.BuildFooterAuthorLine(_config);
-
-        MockPreviewBuilder.PopulatePage(PvContentPanel, _activePreviewKey == "pdf" ? "portada" : _activePreviewKey, opts, _config, out var pageNum);
-        PvPageNum.Text = pageNum;
+        TxtNextReportTitle.Text = opts.BuildTitle();
+        TxtNextReportFooter.Text = opts.BuildFooterAuthorLine(_config);
     }
 
     private void BtnZoomOut_Click(object sender, RoutedEventArgs e) => ApplyZoom(_previewZoom - 0.15);
@@ -230,8 +213,6 @@ public partial class MainWindow : Window
     private void ApplyZoom(double zoom)
     {
         _previewZoom = Math.Clamp(Math.Round(zoom, 2), 0.5, 2.0);
-        PreviewScale.ScaleX = _previewZoom;
-        PreviewScale.ScaleY = _previewZoom;
         if (PdfWebView.CoreWebView2 is not null)
         {
             PdfWebView.ZoomFactor = _previewZoom;

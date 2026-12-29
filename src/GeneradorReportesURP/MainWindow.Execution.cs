@@ -51,7 +51,6 @@ public partial class MainWindow
             _lastGeneratedPdfPath = result.PdfPath;
             _lastOutputFolder = result.OutputFolder;
             PostActionsPanel.Visibility = Visibility.Visible;
-            BtnPvRealPdf.Visibility = Visibility.Visible;
             ShowRealPdfInViewer(result.PdfPath);
         }
         catch (OperationCanceledException)
@@ -80,10 +79,11 @@ public partial class MainWindow
         try
         {
             await PdfWebView.EnsureCoreWebView2Async();
+            PdfWebView.ZoomFactor = _previewZoom;
             PdfWebView.Source = new Uri(pdfPath);
-            MockPreviewHost.Visibility = Visibility.Collapsed;
+            PdfEmptyState.Visibility = Visibility.Collapsed;
             PdfWebView.Visibility = Visibility.Visible;
-            TxtViewerMode.Text = $"PDF real: {Path.GetFileName(pdfPath)}";
+            TxtViewerMode.Text = Path.GetFileName(pdfPath);
         }
         catch (Exception ex)
         {
