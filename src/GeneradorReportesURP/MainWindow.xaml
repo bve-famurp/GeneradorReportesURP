@@ -13,8 +13,8 @@
         Background="{StaticResource SurfaceWhite}">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="ColSidebar" Width="224" />
-            <ColumnDefinition Width="455" />
+            <ColumnDefinition x:Name="ColSidebar" Width="228" />
+            <ColumnDefinition x:Name="ColParams" Width="455" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -29,14 +29,15 @@
 
                 <Border Grid.Row="0" BorderBrush="#2D3844" BorderThickness="0,0,0,1" Padding="12,0">
                     <Grid>
-                        <StackPanel x:Name="SidebarBrand" VerticalAlignment="Center" Margin="2,0,30,0">
+                        <StackPanel x:Name="SidebarBrand" VerticalAlignment="Center" Margin="2,0,34,0">
                             <TextBlock x:Name="TxtBrandInst" Text="UNIVERSIDAD" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource SidebarMuted}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="Reportes de Uso" FontSize="13.5" FontWeight="Bold" Foreground="White" />
+                            <TextBlock Text="Reportes de Uso" FontSize="{DynamicResource UiFontMd}" FontWeight="Bold" Foreground="White" />
                         </StackPanel>
                         <Button x:Name="BtnToggleSidebar" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                Width="28" Height="28" ToolTip="Fijar / contraer menú lateral"
-                                Background="Transparent" BorderThickness="0" Cursor="Hand" Click="BtnToggleSidebar_Click">
-                            <Path Data="M3,3 H21 V21 H3 Z M9,3 V21" Stroke="{StaticResource SidebarText}" StrokeThickness="1.8" Stretch="Uniform" Width="15" Height="15" />
+                                Width="30" Height="30" ToolTip="Fijar / contraer menú lateral"
+                                Background="Transparent" BorderThickness="0" Foreground="{StaticResource SidebarText}" Cursor="Hand"
+                                Click="BtnToggleSidebar_Click">
+                            <TextBlock Text="&#xE700;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource UiFontIcon}" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Button>
                     </Grid>
                 </Border>
@@ -44,14 +45,14 @@
                 <StackPanel Grid.Row="1" Margin="0,10,0,0">
                     <Button x:Name="NavAuto" Style="{StaticResource SidebarNavButton}" ToolTip="Extracción automática (Elogim)" Click="NavAuto_Click">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M12,3 V15 M7,10 L12,15 L17,10 M4,19 H20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" Stretch="Uniform" Width="15" Height="15" />
-                            <TextBlock x:Name="LblNavAuto" Text="Automático (Elogim)" Margin="11,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource UiFontIcon}" Width="20" TextAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LblNavAuto" Text="Automático (Elogim)" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button x:Name="NavManual" Style="{StaticResource SidebarNavButton}" ToolTip="Respaldo manual (CSV)" Click="NavManual_Click">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M6,2 H14 L20,8 V22 H6 Z M14,2 V8 H20" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" Stretch="Uniform" Width="15" Height="15" />
-                            <TextBlock x:Name="LblNavManual" Text="Respaldo manual (CSV)" Margin="11,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource UiFontIcon}" Width="20" TextAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LblNavManual" Text="Respaldo manual (CSV)" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
@@ -59,28 +60,28 @@
 
                     <Button x:Name="NavConfig" Style="{StaticResource SidebarNavButton}" ToolTip="Configuración" Click="NavConfig_Click">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M12,8 A4,4 0 1,0 12,16 A4,4 0 1,0 12,8 M12,2 V5 M12,19 V22 M2,12 H5 M19,12 H22" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" Stretch="Uniform" Width="15" Height="15" />
-                            <TextBlock x:Name="LblNavConfig" Text="Configuración" Margin="11,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource UiFontIcon}" Width="20" TextAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LblNavConfig" Text="Configuración" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button x:Name="NavGuide" Style="{StaticResource SidebarNavButton}" ToolTip="Guía de uso (PDF)" Click="NavGuide_Click">
+                    <Button x:Name="NavGuide" Style="{StaticResource SidebarNavButton}" ToolTip="Guía de uso" Click="NavGuide_Click">
                         <StackPanel Orientation="Horizontal">
-                            <Path Data="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 M9.5,9 A2.5,2.5 0 1,1 13.5,11 C12.5,11.8 12,12.3 12,13.5 M12,17 V17.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" Stretch="Uniform" Width="15" Height="15" />
-                            <TextBlock x:Name="LblNavGuide" Text="Guía de uso" Margin="11,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="&#xE897;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="{DynamicResource UiFontIcon}" Width="20" TextAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock x:Name="LblNavGuide" Text="Guía de uso" Margin="10,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
 
                 <Border x:Name="SidebarFooter" Grid.Row="2" BorderBrush="#2D3844" BorderThickness="0,1,0,0" Padding="14,11">
                     <StackPanel>
-                        <TextBlock x:Name="TxtChromeStatus" Text="Verificando Chrome..." FontSize="12" Foreground="{StaticResource SidebarMuted}" />
-                        <TextBlock x:Name="TxtCredStatus" Text="Verificando credenciales..." FontSize="12" Foreground="{StaticResource SidebarMuted}" Margin="0,2,0,0" />
+                        <TextBlock x:Name="TxtChromeStatus" Text="Verificando Chrome..." FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource SidebarMuted}" />
+                        <TextBlock x:Name="TxtCredStatus" Text="Verificando credenciales..." FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource SidebarMuted}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
         </Border>
 
-        <!-- ==================== COLUMNA DE PARÁMETROS (400px) ==================== -->
+        <!-- ==================== COLUMNA DE PARÁMETROS ==================== -->
         <Border Grid.Column="1" Background="{StaticResource SurfaceWhite}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
@@ -90,7 +91,7 @@
                 </Grid.RowDefinitions>
 
                 <Border Grid.Row="0" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="22,0">
-                    <TextBlock x:Name="TxtPanelHeader" Text="Parámetros del reporte" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="TxtPanelHeader" Text="Parámetros del reporte" FontSize="{DynamicResource UiFontLg}" FontWeight="Bold" VerticalAlignment="Center" />
                 </Border>
 
                 <!-- Modo Automático -->
@@ -106,7 +107,7 @@
 
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="92" /><ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="96" /><ColumnDefinition Width="10" />
                                 <ColumnDefinition Width="*" /><ColumnDefinition Width="10" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
@@ -148,24 +149,24 @@
                         <TextBlock Text="Carpeta de destino (PDF y archivos CSV)" Style="{StaticResource FieldLabel}" />
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="8" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBox x:Name="TxtOutputFolder" Grid.Column="0" Style="{StaticResource CleanTextBox}" Background="{StaticResource SurfaceInputReadonly}" IsReadOnly="True" FontSize="12" />
+                            <TextBox x:Name="TxtOutputFolder" Grid.Column="0" Style="{StaticResource CleanTextBox}" Background="{StaticResource SurfaceInputReadonly}" IsReadOnly="True" FontSize="{DynamicResource UiFontSm}" />
                             <Button Grid.Column="2" Content="Elegir..." Style="{StaticResource SecondaryButton}" Click="BtnChooseFolder_Click" />
                         </Grid>
 
-                        <CheckBox x:Name="ChkIncludeHeatmaps" Content="Incluir mapas de calor (Formatos y frecuencias)" IsChecked="True" FontSize="12.5" Margin="0,2,0,8" Checked="PreviewInputs_Changed" Unchecked="PreviewInputs_Changed" />
-                        <CheckBox x:Name="ChkShowChrome" Content="Mostrar Google Chrome durante la descarga" IsChecked="False" FontSize="12.5" Foreground="{StaticResource TextSecondary}" />
+                        <CheckBox x:Name="ChkIncludeHeatmaps" Content="Incluir mapas de calor (Formatos y frecuencias)" IsChecked="True" FontSize="{DynamicResource UiFontSm}" Margin="0,2,0,8" Checked="PreviewInputs_Changed" Unchecked="PreviewInputs_Changed" />
+                        <CheckBox x:Name="ChkShowChrome" Content="Mostrar Google Chrome durante la descarga" IsChecked="False" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" />
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- Modo Manual CSV (UserControl modular) -->
+                <!-- Modo Manual CSV -->
                 <views:ManualCsvPanel x:Name="ManualPanel" Grid.Row="1" Visibility="Collapsed" />
 
                 <!-- Acción principal fija abajo -->
                 <Border Grid.Row="2" Background="{StaticResource SurfaceSubtle}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="22,14">
                     <StackPanel>
                         <Grid Margin="0,0,0,6">
-                            <TextBlock x:Name="TxtProgressStage" Text="Listo para generar" FontSize="12" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
-                            <TextBlock x:Name="TxtProgressPct" Text="0%" FontSize="12" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="TxtProgressStage" Text="Listo para generar" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="TxtProgressPct" Text="0%" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Right" />
                         </Grid>
                         <ProgressBar x:Name="ProgBar" Height="6" Minimum="0" Maximum="100" Value="0" Foreground="{StaticResource AccentGreen}" Background="{StaticResource BorderPrimary}" BorderThickness="0" Margin="0,0,0,10" />
                         <Grid>
@@ -183,7 +184,7 @@
             </Grid>
         </Border>
 
-        <!-- ==================== VISOR DE DOCUMENTO Y PDF REAL ==================== -->
+        <!-- ==================== VISOR DIRECTO DE PDF (WebView2) ==================== -->
         <Grid Grid.Column="2" Background="{StaticResource ViewerBg}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="54" />
@@ -194,58 +195,43 @@
             <Border Grid.Row="0" Background="{StaticResource SurfaceWhite}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,0,0,1" Padding="18,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button x:Name="BtnPvPortada" Content="Portada" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="PreviewTab_Click" Tag="portada" />
-                        <Button x:Name="BtnPvGraficos" Content="Gráficos" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="PreviewTab_Click" Tag="graficos" />
-                        <Button x:Name="BtnPvMapas" Content="Mapas" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="PreviewTab_Click" Tag="mapas" />
-                        <Button x:Name="BtnPvContacto" Content="Contacto" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="PreviewTab_Click" Tag="contacto" />
-                        <Button x:Name="BtnPvRealPdf" Content="PDF generado" Style="{StaticResource SecondaryButton}" Visibility="Collapsed" Click="PreviewTab_Click" Tag="pdf" />
+                        <TextBlock x:Name="TxtViewerMode" Text="Vista previa del PDF" FontSize="{DynamicResource UiFontMd}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                        <Button Content="Abrir PDF existente..." Style="{StaticResource SecondaryButton}" Click="BtnBrowseExistingPdf_Click" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <TextBlock x:Name="TxtViewerMode" Text="Vista previa A4" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
-                        <Button Content="−" Style="{StaticResource SecondaryButton}" Width="28" Padding="0,4" ToolTip="Alejar vista previa" Click="BtnZoomOut_Click" />
-                        <Button x:Name="BtnZoomReset" Content="100%" Style="{StaticResource SecondaryButton}" MinWidth="48" Padding="6,4" Margin="4,0" ToolTip="Restablecer zoom al 100%" Click="BtnZoomReset_Click" />
-                        <Button Content="+" Style="{StaticResource SecondaryButton}" Width="28" Padding="0,4" ToolTip="Acercar vista previa" Click="BtnZoomIn_Click" />
+                        <Button Content="−" Style="{StaticResource SecondaryButton}" Width="30" Padding="0,4" ToolTip="Alejar PDF" Click="BtnZoomOut_Click" />
+                        <Button x:Name="BtnZoomReset" Content="100%" Style="{StaticResource SecondaryButton}" MinWidth="50" Padding="6,4" Margin="4,0" ToolTip="Restablecer zoom al 100%" Click="BtnZoomReset_Click" />
+                        <Button Content="+" Style="{StaticResource SecondaryButton}" Width="30" Padding="0,4" ToolTip="Acercar PDF" Click="BtnZoomIn_Click" />
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- Vista previa A4 (antes de generar) -->
-            <ScrollViewer x:Name="MockPreviewHost" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="24">
-                <Border Width="480" MinHeight="640" Background="White" BorderBrush="{StaticResource BorderInput}" BorderThickness="1" HorizontalAlignment="Center" Padding="26,22">
-                    <Border.LayoutTransform>
-                        <ScaleTransform x:Name="PreviewScale" ScaleX="1" ScaleY="1" />
-                    </Border.LayoutTransform>
-                    <Grid>
-                        <TextBlock x:Name="PvWatermark" Text="BIBLIOTECA" FontSize="68" Foreground="#ECEEF0" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
-                            <TextBlock.RenderTransform><RotateTransform Angle="-42" CenterX="120" CenterY="40" /></TextBlock.RenderTransform>
-                        </TextBlock>
-                        <Grid>
-                            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                            <Grid Grid.Row="0" Margin="0,0,0,14">
-                                <TextBlock x:Name="PvHeaderLeft" Text="BIBLIOTECA ESPECIALIZADA" FontSize="8.5" Foreground="#7F7F7F" VerticalAlignment="Center" />
-                                <TextBlock x:Name="PvHeaderRight" Text="Institución" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentGreen}" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            </Grid>
-                            <StackPanel x:Name="PvContentPanel" Grid.Row="1" />
-                            <StackPanel Grid.Row="2" Margin="0,14,0,0">
-                                <Border Height="3.5" Background="#00B050" Margin="0,0,0,4" />
-                                <Grid>
-                                    <TextBlock x:Name="PvFooterAuthor" FontSize="8" Foreground="#7F7F7F" TextTrimming="CharacterEllipsis" Margin="0,0,24,0" />
-                                    <TextBlock x:Name="PvPageNum" Text="1" FontSize="8" Foreground="#7F7F7F" HorizontalAlignment="Right" />
-                                </Grid>
+            <!-- Estado inicial limpio antes de tener un PDF -->
+            <Border x:Name="PdfEmptyState" Grid.Row="1" Padding="36">
+                <Border Background="White" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="1" MaxWidth="520" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="32,28">
+                    <StackPanel>
+                        <TextBlock Text="&#xEA90;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="32" Foreground="{StaticResource AccentGreen}" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                        <TextBlock Text="Vista previa del documento PDF" FontSize="{DynamicResource UiFontLg}" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                        <TextBlock Text="Al generar el reporte, el PDF completo se mostrará directamente aquí con desplazamiento por todas las páginas, búsqueda y zoom."
+                                   FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16" />
+                        <Border Background="{StaticResource SurfaceSubtle}" BorderBrush="{StaticResource AccentGreen}" BorderThickness="3,0,0,0" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtNextReportTitle" FontSize="{DynamicResource UiFontSm}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="TxtNextReportFooter" FontSize="{DynamicResource UiFontXs}" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
-                        </Grid>
-                    </Grid>
+                        </Border>
+                    </StackPanel>
                 </Border>
-            </ScrollViewer>
+            </Border>
 
             <wv2:WebView2 x:Name="PdfWebView" Grid.Row="1" Visibility="Collapsed" />
 
             <Border Grid.Row="2" Background="{StaticResource SurfaceWhite}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="16,8">
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-                    <TextBlock Text="REGISTRO DE ACTIVIDAD" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4" />
+                    <TextBlock Text="REGISTRO DE ACTIVIDAD" FontSize="{DynamicResource UiFontXs}" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4" />
                     <TextBox x:Name="TxtLog" Grid.Row="1" IsReadOnly="True" BorderThickness="0" Background="Transparent"
-                             FontFamily="Consolas" FontSize="11.5" Foreground="{StaticResource TextSecondary}" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" />
+                             FontFamily="Consolas" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" />
                 </Grid>
             </Border>
         </Grid>
