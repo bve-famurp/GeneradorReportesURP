@@ -18,4 +18,3 @@ output/
 test_output/
 Reportes/
 *.pdf
-!docs/GUIA_DE_USO.pdf
