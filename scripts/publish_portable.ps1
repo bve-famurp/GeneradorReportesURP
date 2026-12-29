@@ -26,10 +26,4 @@ if (Test-Path $localLogo) {
     Copy-Item $localLogo (Join-Path $OutputDir "branding\logo.png") -Force
 }
 
-$localGuide = Join-Path $root "docs\GUIA_DE_USO.pdf"
-if (Test-Path $localGuide) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $OutputDir "docs") | Out-Null
-    Copy-Item $localGuide (Join-Path $OutputDir "docs\GUIA_DE_USO.pdf") -Force
-}
-
 Write-Host "Paquete portable generado en: $OutputDir" -ForegroundColor Cyan

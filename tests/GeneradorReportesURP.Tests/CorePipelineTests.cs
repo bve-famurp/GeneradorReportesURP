@@ -101,13 +101,11 @@ public sealed class CorePipelineTests
     }
 
     [Fact]
-    public void UserGuide_BuildsCleanHtmlWithInstitutionalDefaults()
+    public void AppConfig_ClonePreservesUiFontScale()
     {
-        var config = new AppConfig { InstitutionName = "Uni Demo", DefaultHeadName = "Lic. Demo" };
-        var html = UserGuideGenerator.BuildGuideHtml(config);
-        Assert.Contains("Uni Demo", html);
-        Assert.Contains("Lic. Demo", html);
-        Assert.Contains("Respaldo manual", html);
+        var cfg = new AppConfig { UiFontScale = 1.30 };
+        var copy = cfg.Clone();
+        Assert.Equal(1.30, copy.UiFontScale);
     }
 
     [Fact]

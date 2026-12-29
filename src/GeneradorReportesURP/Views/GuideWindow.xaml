@@ -1,0 +1,76 @@
+<Window x:Class="GeneradorReportesURP.Views.GuideWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Guía de uso del sistema"
+        Width="700" Height="640" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        Background="{StaticResource SurfaceWhite}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource SurfaceSubtle}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,0,0,1" Padding="22,14">
+            <StackPanel>
+                <TextBlock Text="Guía de uso del sistema" FontSize="{DynamicResource UiFontLg}" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
+                <TextBlock x:Name="TxtGuideSubtitle" FontSize="{DynamicResource UiFontSm}" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,18">
+            <StackPanel>
+                <TextBlock Text="1. GENERACIÓN AUTOMÁTICA DESDE ELOGIM (4 PASOS)" Style="{StaticResource SectionHeading}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" LineHeight="20">
+                    1. Seleccione Automático (Elogim) en el menú lateral izquierdo.
+                    <LineBreak />2. Elija el año y el rango de meses (o use los atajos Semestre I / Semestre II).
+                    <LineBreak />3. En Autoría (opcional): si deja el campo vacío, el reporte saldrá automáticamente a nombre del autor predeterminado configurado; si escribe otro nombre, aparecerá en el pie de página y en la hoja de Contacto.
+                    <LineBreak />4. Elija la carpeta de destino con el botón Elegir... y presione Generar reporte PDF. El visor derecho mostrará el PDF real apenas termine.
+                </TextBlock>
+
+                <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,0,0,14" />
+
+                <TextBlock Text="2. QUÉ ARCHIVOS SE GUARDAN" Style="{StaticResource SectionHeading}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" LineHeight="20">
+                    • En la carpeta seleccionada se guarda el reporte final en formato PDF.
+                    <LineBreak />• Dentro de la subcarpeta datos_csv se conservan todos los archivos CSV mensuales descargados desde Elogim (Recursos → Ranking de uso por recursos) y los filtros por tipo de acceso.
+                    <LineBreak />• Puede usar el botón superior izquierdo del menú lateral para contraer la barra y ampliar la vista previa del PDF, así como los botones − / 100% / + para hacer zoom.
+                </TextBlock>
+
+                <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,0,0,14" />
+
+                <TextBlock Text="3. CONFIGURACIÓN Y CREDENCIALES" Style="{StaticResource SectionHeading}" />
+                <TextBlock x:Name="TxtConfigHelp" TextWrapping="Wrap" Margin="0,0,0,14" LineHeight="20" />
+
+                <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,0,0,14" />
+
+                <TextBlock Text="4. RESPALDO MANUAL DESDE CSV (SIN INTERNET O CAMBIO EN ELOGIM)" Style="{StaticResource SectionHeading}" />
+                <TextBlock TextWrapping="Wrap" Margin="0,0,0,14" LineHeight="20">
+                    Si no cuenta con internet o el portal Elogim cambia su diseño:
+                    <LineBreak />1. Ingrese manualmente a Elogim → Consultas → Tablero inteligente → Recursos.
+                    <LineBreak />2. Filtre cada mes y descargue el archivo CSV de la tabla Ranking de uso por recursos.
+                    <LineBreak />3. En esta aplicación abra Respaldo manual (CSV), agregue los archivos mes por mes y presione Generar reporte PDF (sin conexión).
+                </TextBlock>
+
+                <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,0,0,14" />
+
+                <TextBlock Text="5. SOLUCIÓN RÁPIDA DE PROBLEMAS" Style="{StaticResource SectionHeading}" />
+                <TextBlock TextWrapping="Wrap" LineHeight="20">
+                    • "Chrome no instalado": instale Google Chrome en la PC y reinicie la aplicación.
+                    <LineBreak />• Error de inicio de sesión: abra Configuración y vuelva a escribir la contraseña vigente (por seguridad Windows cifra la contraseña por usuario/equipo).
+                    <LineBreak />• Si Elogim solicita verificación manual: active "Mostrar Google Chrome durante la descarga" o utilice el Respaldo manual (CSV).
+                </TextBlock>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="{StaticResource SurfaceSubtle}" BorderBrush="{StaticResource BorderPrimary}" BorderThickness="0,1,0,0" Padding="22,12">
+            <Button Content="Entendido" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Padding="20,7" Click="BtnClose_Click" />
+        </Border>
+    </Grid>
+</Window>

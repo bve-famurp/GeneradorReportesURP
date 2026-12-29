@@ -33,9 +33,6 @@
     <None Include="..\..\branding\logo.png" Link="branding\logo.png" Condition="Exists('..\..\branding\logo.png')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\..\docs\GUIA_DE_USO.pdf" Link="docs\GUIA_DE_USO.pdf" Condition="Exists('..\..\docs\GUIA_DE_USO.pdf')">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
   </ItemGroup>
 
 </Project>
